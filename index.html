@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>洁净干洗 - 衣物收发与进度追踪系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+  <div class="app-container">
+    <header class="app-header">
+      <div class="header-content">
+        <div class="logo">
+          <span class="logo-icon">🧺</span>
+          <h1 class="logo-text">洁净干洗</h1>
+        </div>
+        <nav class="main-nav">
+          <a href="#page-home" class="nav-item active" data-page="home">
+            <span class="nav-icon">📊</span>
+            <span class="nav-text">首页看板</span>
+          </a>
+          <a href="#page-register" class="nav-item" data-page="register">
+            <span class="nav-icon">➕</span>
+            <span class="nav-text">收衣登记</span>
+          </a>
+          <a href="#page-board" class="nav-item" data-page="board">
+            <span class="nav-icon">🗂️</span>
+            <span class="nav-text">状态看板</span>
+          </a>
+          <a href="#page-query" class="nav-item" data-page="query">
+            <span class="nav-icon">🔍</span>
+            <span class="nav-text">客户查询</span>
+          </a>
+          <a href="#page-report" class="nav-item" data-page="report">
+            <span class="nav-icon">📈</span>
+            <span class="nav-text">日结报表</span>
+          </a>
+          <a href="#page-data" class="nav-item" data-page="data">
+            <span class="nav-icon">💾</span>
+            <span class="nav-text">数据管理</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="app-main">
+      <section id="page-home" class="page active">
+        <div class="page-header">
+          <h2 class="page-title">首页看板</h2>
+          <p class="page-subtitle">今日运营概览</p>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card stat-blue">
+            <div class="stat-icon">📥</div>
+            <div class="stat-content">
+              <div class="stat-number" id="stat-received">0</div>
+              <div class="stat-label">今日收衣</div>
+            </div>
+          </div>
+          <div class="stat-card stat-green">
+            <div class="stat-icon">📤</div>
+            <div class="stat-content">
+              <div class="stat-number" id="stat-picked">0</div>
+              <div class="stat-label">今日取衣</div>
+            </div>
+          </div>
+          <div class="stat-card stat-purple">
+            <div class="stat-icon">🧼</div>
+            <div class="stat-content">
+              <div class="stat-number" id="stat-washing">0</div>
+              <div class="stat-label">在洗数量</div>
+            </div>
+          </div>
+          <div class="stat-card stat-red">
+            <div class="stat-icon">⚠️</div>
+            <div class="stat-content">
+              <div class="stat-number" id="stat-overdue">0</div>
+              <div class="stat-label">逾期未取</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="home-content">
+          <div class="home-section">
+            <h3 class="section-title">快捷操作</h3>
+            <div class="quick-actions">
+              <button class="quick-action-btn" onclick="App.navigateTo('register')">
+                <span class="action-icon">➕</span>
+                <span class="action-text">快速收衣</span>
+              </button>
+              <button class="quick-action-btn" onclick="App.navigateTo('query')">
+                <span class="action-icon">🔍</span>
+                <span class="action-text">客户查询</span>
+              </button>
+              <button class="quick-action-btn" onclick="App.navigateTo('report')">
+                <span class="action-icon">📈</span>
+                <span class="action-text">日结报表</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="home-section">
+            <h3 class="section-title">
+              <span class="warning-dot"></span>
+              逾期未取衣物
+            </h3>
+            <div class="overdue-list" id="overdue-list">
+              <div class="empty-state">
+                <span class="empty-icon">✅</span>
+                <p class="empty-text">暂无逾期衣物</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-register" class="page">
+        <div class="page-header">
+          <h2 class="page-title">收衣登记</h2>
+          <p class="page-subtitle">录入衣物信息，生成取衣码</p>
+        </div>
+
+        <div class="register-container">
+          <div class="register-form-section">
+            <form id="register-form" class="register-form">
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">衣物类型 <span class="required">*</span></label>
+                  <select class="form-select" id="clothes-type" required>
+                    <option value="">请选择衣物类型</option>
+                    <option value="coat">外套 - ¥35</option>
+                    <option value="suit">西服 - ¥50</option>
+                    <option value="dress">裙装 - ¥30</option>
+                    <option value="downcoat">羽绒服 - ¥60</option>
+                    <option value="shirt">衬衫 - ¥20</option>
+                    <option value="pants">裤装 - ¥25</option>
+                    <option value="sweater">毛衣 - ¥30</option>
+                  </select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">颜色 <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="clothes-color" placeholder="如：黑色、白色、藏青色" required>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">数量 <span class="required">*</span></label>
+                  <input type="number" class="form-input" id="clothes-quantity" value="1" min="1" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">单价（元）</label>
+                  <input type="number" class="form-input" id="clothes-price" value="0" min="0" readonly>
+                </div>
+              </div>
+
+              <div class="form-row">
+                <div class="form-group">
+                  <label class="form-label">客户电话 <span class="required">*</span></label>
+                  <input type="tel" class="form-input" id="customer-phone" placeholder="请输入手机号码" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">取衣日期 <span class="required">*</span></label>
+                  <input type="date" class="form-input" id="pickup-date" required>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label">备注</label>
+                <textarea class="form-textarea" id="clothes-remark" rows="3" placeholder="如有特殊要求请备注"></textarea>
+              </div>
+
+              <div class="form-group">
+                <label class="checkbox-label">
+                  <input type="checkbox" id="is-paid">
+                  <span>已付款</span>
+                </label>
+              </div>
+
+              <div class="form-actions">
+                <button type="reset" class="btn btn-secondary">重置</button>
+                <button type="submit" class="btn btn-primary">
+                  <span>登记并生成取衣码</span>
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <div class="receipt-section">
+            <h3 class="section-title">取衣小票预览</h3>
+            <div class="receipt-preview" id="receipt-preview">
+              <div class="receipt-placeholder">
+                <span class="receipt-icon">🧾</span>
+                <p>填写信息后预览小票</p>
+              </div>
+            </div>
+            <button class="btn btn-outline btn-print" id="btn-print-receipt" disabled onclick="App.printReceipt()">
+              🖨️ 打印小票
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-board" class="page">
+        <div class="page-header">
+          <h2 class="page-title">状态看板</h2>
+          <p class="page-subtitle">拖拽衣物卡片改变状态</p>
+        </div>
+
+        <div class="board-toolbar">
+          <div class="toolbar-left">
+            <div class="scan-input">
+              <input type="text" class="form-input" id="scan-code" placeholder="输入取衣码快速推进状态">
+              <button class="btn btn-primary btn-sm" onclick="App.scanAdvance()">推进</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <button class="btn btn-secondary btn-sm" id="btn-batch-mode" onclick="App.toggleBatchMode()">
+              <span>☑️ 批量操作</span>
+            </button>
+            <div class="batch-actions" id="batch-actions" style="display:none;">
+              <span class="batch-count">已选 <span id="selected-count">0</span> 件</span>
+              <button class="btn btn-primary btn-sm" onclick="App.batchAdvance()">批量推进到下一状态</button>
+              <button class="btn btn-secondary btn-sm" onclick="App.cancelBatch()">取消</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="kanban-board" id="kanban-board">
+          <div class="kanban-column" data-status="received">
+            <div class="column-header">
+              <span class="column-dot status-received"></span>
+              <span class="column-title">收衣</span>
+              <span class="column-count" id="count-received">0</span>
+            </div>
+            <div class="column-content" id="column-received" ondragover="App.handleDragOver(event)" ondrop="App.handleDrop(event, 'received')">
+            </div>
+          </div>
+
+          <div class="kanban-column" data-status="washing">
+            <div class="column-header">
+              <span class="column-dot status-washing"></span>
+              <span class="column-title">洗涤</span>
+              <span class="column-count" id="count-washing">0</span>
+            </div>
+            <div class="column-content" id="column-washing" ondragover="App.handleDragOver(event)" ondrop="App.handleDrop(event, 'washing')">
+            </div>
+          </div>
+
+          <div class="kanban-column" data-status="ironing">
+            <div class="column-header">
+              <span class="column-dot status-ironing"></span>
+              <span class="column-title">熨烫</span>
+              <span class="column-count" id="count-ironing">0</span>
+            </div>
+            <div class="column-content" id="column-ironing" ondragover="App.handleDragOver(event)" ondrop="App.handleDrop(event, 'ironing')">
+            </div>
+          </div>
+
+          <div class="kanban-column" data-status="inspection">
+            <div class="column-header">
+              <span class="column-dot status-inspection"></span>
+              <span class="column-title">质检</span>
+              <span class="column-count" id="count-inspection">0</span>
+            </div>
+            <div class="column-content" id="column-inspection" ondragover="App.handleDragOver(event)" ondrop="App.handleDrop(event, 'inspection')">
+            </div>
+          </div>
+
+          <div class="kanban-column" data-status="ready">
+            <div class="column-header">
+              <span class="column-dot status-ready"></span>
+              <span class="column-title">待取</span>
+              <span class="column-count" id="count-ready">0</span>
+            </div>
+            <div class="column-content" id="column-ready" ondragover="App.handleDragOver(event)" ondrop="App.handleDrop(event, 'ready')">
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-query" class="page">
+        <div class="page-header">
+          <h2 class="page-title">客户查询</h2>
+          <p class="page-subtitle">输入手机号或取衣码查询衣物状态</p>
+        </div>
+
+        <div class="query-container">
+          <div class="search-box">
+            <div class="search-tabs">
+              <button class="search-tab active" data-type="phone" onclick="App.switchSearchType('phone')">
+                📱 手机号查询
+              </button>
+              <button class="search-tab" data-type="code" onclick="App.switchSearchType('code')">
+                🔢 取衣码查询
+              </button>
+            </div>
+            <div class="search-input-wrapper">
+              <input type="text" class="search-input" id="search-input" placeholder="请输入手机号码">
+              <button class="btn btn-primary" onclick="App.searchClothes()">🔍 查询</button>
+            </div>
+          </div>
+
+          <div class="query-results" id="query-results">
+            <div class="empty-state">
+              <span class="empty-icon">🔍</span>
+              <p class="empty-text">请输入查询条件</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-report" class="page">
+        <div class="page-header">
+          <h2 class="page-title">日结报表</h2>
+          <p class="page-subtitle">今日运营数据统计</p>
+        </div>
+
+        <div class="report-date-selector">
+          <label>选择日期：</label>
+          <input type="date" class="form-input" id="report-date" onchange="App.loadDailyReport()">
+        </div>
+
+        <div class="report-stats">
+          <div class="report-card">
+            <div class="report-card-icon">📥</div>
+            <div class="report-card-content">
+              <div class="report-card-value" id="report-received">0</div>
+              <div class="report-card-label">当日收衣数量</div>
+            </div>
+          </div>
+          <div class="report-card">
+            <div class="report-card-icon">📤</div>
+            <div class="report-card-content">
+              <div class="report-card-value" id="report-picked">0</div>
+              <div class="report-card-label">当日取衣数量</div>
+            </div>
+          </div>
+          <div class="report-card highlight">
+            <div class="report-card-icon">💰</div>
+            <div class="report-card-content">
+              <div class="report-card-value" id="report-receivable">¥0</div>
+              <div class="report-card-label">应收总金额</div>
+            </div>
+          </div>
+          <div class="report-card success">
+            <div class="report-card-icon">✅</div>
+            <div class="report-card-content">
+              <div class="report-card-value" id="report-received-amount">¥0</div>
+              <div class="report-card-label">实收总金额</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="report-detail">
+          <h3 class="section-title">当日衣物明细</h3>
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>取衣码</th>
+                  <th>衣物类型</th>
+                  <th>颜色</th>
+                  <th>数量</th>
+                  <th>客户电话</th>
+                  <th>金额</th>
+                  <th>状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="report-table-body">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section id="page-data" class="page">
+        <div class="page-header">
+          <h2 class="page-title">数据管理</h2>
+          <p class="page-subtitle">Excel导入导出、数据备份</p>
+        </div>
+
+        <div class="data-management">
+          <div class="data-card">
+            <div class="data-card-icon">📤</div>
+            <h3 class="data-card-title">导出衣物清单</h3>
+            <p class="data-card-desc">将所有衣物数据导出为Excel文件，方便备份和统计</p>
+            <div class="data-card-actions">
+              <button class="btn btn-primary" onclick="App.exportExcel()">导出Excel</button>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="data-card-icon">📥</div>
+            <h3 class="data-card-title">批量导入衣物</h3>
+            <p class="data-card-desc">从Excel文件批量导入衣物数据，支持标准格式</p>
+            <div class="data-card-actions">
+              <button class="btn btn-outline" onclick="App.downloadTemplate()">下载模板</button>
+              <label class="btn btn-primary">
+                选择文件导入
+                <input type="file" id="import-file" accept=".xlsx,.xls" onchange="App.importExcel(event)" style="display:none;">
+              </label>
+            </div>
+          </div>
+
+          <div class="data-card">
+            <div class="data-card-icon">🧹</div>
+            <h3 class="data-card-title">清理数据</h3>
+            <p class="data-card-desc">清理已取走超过30天的衣物数据，或清空所有数据</p>
+            <div class="data-card-actions">
+              <button class="btn btn-secondary" onclick="App.cleanOldData()">清理历史数据</button>
+              <button class="btn btn-danger" onclick="App.clearAllData()">清空所有数据</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="data-stats">
+          <h3 class="section-title">数据统计</h3>
+          <div class="stats-summary">
+            <div class="summary-item">
+              <span class="summary-value" id="total-clothes-count">0</span>
+              <span class="summary-label">衣物总数量</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-value" id="active-clothes-count">0</span>
+              <span class="summary-label">在库数量</span>
+            </div>
+            <div class="summary-item">
+              <span class="summary-value" id="picked-clothes-count">0</span>
+              <span class="summary-label">已取走数量</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="receipt-print-area" style="display:none;">
+      <div class="print-receipt">
+        <div class="print-header">
+          <h2>洁净干洗</h2>
+          <p>专业洗衣 用心服务</p>
+        </div>
+        <div class="print-divider"></div>
+        <div class="print-code">
+          <span class="print-code-label">取衣码</span>
+          <span class="print-code-value" id="print-code-value"></span>
+        </div>
+        <div class="print-divider"></div>
+        <div class="print-info">
+          <div class="print-row">
+            <span class="print-label">衣物类型：</span>
+            <span class="print-value" id="print-type"></span>
+          </div>
+          <div class="print-row">
+            <span class="print-label">颜色：</span>
+            <span class="print-value" id="print-color"></span>
+          </div>
+          <div class="print-row">
+            <span class="print-label">数量：</span>
+            <span class="print-value" id="print-quantity"></span>
+          </div>
+          <div class="print-row">
+            <span class="print-label">客户电话：</span>
+            <span class="print-value" id="print-phone"></span>
+          </div>
+          <div class="print-row">
+            <span class="print-label">收衣日期：</span>
+            <span class="print-value" id="print-received-date"></span>
+          </div>
+          <div class="print-row">
+            <span class="print-label">取衣日期：</span>
+            <span class="print-value" id="print-pickup-date"></span>
+          </div>
+        </div>
+        <div class="print-divider"></div>
+        <div class="print-amount">
+          <span class="print-amount-label">金额：</span>
+          <span class="print-amount-value" id="print-amount"></span>
+        </div>
+        <div class="print-divider"></div>
+        <div class="print-footer">
+          <p>请妥善保管此小票，取衣时出示</p>
+          <p class="print-tip">逾期不取，每日收取保管费1元</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="detail-modal">
+      <div class="modal-overlay" onclick="App.closeModal()"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h3 class="modal-title">衣物详情</h3>
+          <button class="modal-close" onclick="App.closeModal()">✕</button>
+        </div>
+        <div class="modal-body" id="modal-body">
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+
+  <script src="js/data.js"></script>
+  <script src="js/clothes.js"></script>
+  <script src="js/ui.js"></script>
+  <script src="js/excel.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,127 @@
+@media print {
+  body * {
+    visibility: hidden;
+  }
+
+  #receipt-print-area,
+  #receipt-print-area * {
+    visibility: visible;
+  }
+
+  #receipt-print-area {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 80mm;
+    padding: 0;
+    margin: 0;
+  }
+
+  .print-receipt {
+    width: 80mm;
+    padding: 10px;
+    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+    font-size: 12px;
+    color: #000;
+    line-height: 1.5;
+  }
+
+  .print-header {
+    text-align: center;
+    padding-bottom: 8px;
+    border-bottom: 1px dashed #000;
+    margin-bottom: 8px;
+  }
+
+  .print-header h2 {
+    font-size: 18px;
+    font-weight: bold;
+    margin: 0 0 4px 0;
+    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+  }
+
+  .print-header p {
+    font-size: 10px;
+    margin: 0;
+  }
+
+  .print-divider {
+    border-bottom: 1px dashed #000;
+    margin: 8px 0;
+  }
+
+  .print-code {
+    text-align: center;
+    padding: 8px 0;
+  }
+
+  .print-code-label {
+    font-size: 11px;
+    display: block;
+    margin-bottom: 4px;
+  }
+
+  .print-code-value {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 3px;
+    font-family: 'Microsoft YaHei', 'SimHei', sans-serif;
+  }
+
+  .print-info {
+    padding: 4px 0;
+  }
+
+  .print-row {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    font-size: 12px;
+  }
+
+  .print-label {
+    color: #333;
+  }
+
+  .print-value {
+    font-weight: 500;
+  }
+
+  .print-amount {
+    padding: 8px 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .print-amount-label {
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .print-amount-value {
+    font-size: 18px;
+    font-weight: bold;
+    color: #d4a574;
+  }
+
+  .print-footer {
+    padding-top: 8px;
+    text-align: center;
+    font-size: 10px;
+    color: #666;
+  }
+
+  .print-footer p {
+    margin: 2px 0;
+  }
+
+  .print-tip {
+    color: #999;
+  }
+
+  @page {
+    size: 80mm auto;
+    margin: 0;
+  }
+}
